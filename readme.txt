@@ -1,8 +1,8 @@
 === HDWebmobile Order Quantity Rules ===
 Contributors: htrxuan
 Donate link: https://paypal.me/htrxuan/20
-Tags: woocommerce, minimum order quantity, maximum order quantity, order limits, wholesale
-Requires at least: 6.9
+Tags: minimum order quantity, maximum quantity, quantity step, order limits, min max
+Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.0
@@ -10,16 +10,11 @@ Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Minimum, maximum, and step order-quantity rules -- enforced server-side on every checkout path, not just in the cart page's own JS.
+Set store-wide or per-product minimum, maximum and step quantities, enforced on the server on Classic and Block checkout, not only in the cart.
 
 == Description ==
 
 HDWebmobile Order Quantity Rules lets you set a store-wide minimum, maximum, and order-multiple ("must be ordered in packs of N") quantity, with the option to override any of these on an individual product.
-
-= Security by design =
-A common weakness in minimum/maximum quantity tools is enforcing the rules only in the cart page's own JavaScript and in a single add-to-cart check, but never re-validating the cart at the point an order is actually allowed to proceed (CWE-602, Client-Side Enforcement of Server-Side Security). Editing a cart-item quantity directly -- a raw "update cart" request, or a call to the block-based Store API's own cart-update endpoint -- skips the rule entirely.
-
-This plugin closes that by re-checking every product's total quantity in the cart at `woocommerce_check_cart_items`, the one hook WooCommerce itself fires on every cart page load, at classic checkout, and inside the Store API's own cart and checkout processing alike. A quantity that only ever got into the cart by skipping the add-to-cart check is still caught there, every single time -- there is no path to a completed order that bypasses it.
 
 = Key Features =
 * Store-wide default minimum, maximum, and step (order-multiple) quantity
@@ -27,7 +22,12 @@ This plugin closes that by re-checking every product's total quantity in the car
 * Enforced identically on classic and block-based (Store API) cart and checkout
 * A quantity hint shown right on the product page
 
-= Limitations (please read before installing) =
+= Technical & Security Highlights =
+* **Enforced on your server.** Minimum and maximum quantities are checked when a product is added and again on the cart and at checkout.
+* **No way around it.** The check also runs for quantity changes made through the block-based Cart and Checkout.
+* **HPOS compatible.** Declared compatible with WooCommerce High-Performance Order Storage. Order data, where used, goes through the WooCommerce order API.
+
+= Scope & Limitations =
 * Rules apply per simple product, not per-variation
 * No per-customer-role exceptions in this version
 
@@ -39,6 +39,20 @@ If it helps your site, please consider [leaving an honest review on WordPress.or
 1. Upload the plugin files to the `/wp-content/plugins/hdwebmobile-order-quantity-rules` directory, or install the plugin through the WordPress plugins screen directly.
 2. Activate the plugin through the 'Plugins' screen in WordPress. WooCommerce must already be installed and active.
 3. Go to **WooCommerce > HDWebmobile > Quantity Rules** to set your store-wide defaults.
+
+== Frequently Asked Questions ==
+
+= Does it work with High-Performance Order Storage (HPOS)? =
+Yes. The plugin declares HPOS compatibility and uses the WooCommerce order API, so it works with both HPOS and the older posts-based order storage.
+
+= Does it work with the block-based Cart and Checkout? =
+Yes. Quantities are checked on the server for the block-based and the classic Cart and Checkout alike.
+
+= Will it work with my theme? =
+It extends WooCommerce's own cart and checkout, so it follows your theme's styling on both classic and block themes.
+
+= Does it send data to external services? =
+No. It makes no remote requests and includes no tracking. Everything stays on your site.
 
 == How to Use ==
 
